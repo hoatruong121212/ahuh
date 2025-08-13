@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Hỏi Khám Phá Màu Sắc Bản Thân</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(to bottom, #f0f4f8, #ffffff);
+            min-height: 100vh;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        .introduction {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-left: 5px solid #4CAF50;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background-color: #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #4CAF50, #66bb6a);
+            border-radius: 6px;
+            width: 0%;
+            transition: width 0.4s ease;
+            text-align: right;
+            color: white;
+            font-size: 11px;
+            padding-right: 8px;
+            line-height: 12px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+        }
+        input[type="text"], input[type="number"] {
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        input[type="text"]:focus, input[type="number"]:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            background-color: #fafafa;
+            transition: transform 0.2s ease;
+        }
+        .question:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .question h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 1.3em;
+        }
+        .option {
+            margin-bottom: 12px;
+        }
+        .option input[type="radio"] {
+            margin-right: 12px;
+            accent-color: #4CAF50;
+        }
+        button {
+            padding: 14px 30px;
+            background: linear-gradient(to right, #4CAF50, #66bb6a);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            align-self: center;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s ease, background 0.3s ease;
+        }
+        button:hover {
+            background: linear-gradient(to right, #45a049, #5cb85c);
+            transform: scale(1.05);
+        }
+        #results {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .bar-chart {
+            width: 100%;
+            height: 60px; /* Tăng chiều cao để hiển thị chữ rõ */
+            background-color: #f0f0f0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+        }
+        .bar-segment {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            white-space: nowrap;
+            transition: width 0.5s ease;
+            padding: 0 10px; /* Thêm padding để chữ không chạm viền */
+        }
+        .color-labels {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .color-label {
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .color-label .color-box {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+            margin-right: 10px;
+            border-radius: 4px;
+        }
+        .color-desc {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            background-color: #fafafa;
+        }
+        .color-desc h4 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            font-size: 1.2em;
+            color: #2c3e50;
+        }
+        .color-desc h4 .color-box {
+            width: 24px;
+            height: 24px;
+            display: inline-block;
+            margin-right: 12px;
+            border-radius: 4px;
+        }
+        .meaning {
+            background-color: #e8f0fe;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #4CAF50;
+        }
+        /* Định nghĩa màu sắc */
+        .color-be { background-color: #f5f5d5; color: black; }
+        .color-tim { background-color: #800080; }
+        .color-do { background-color: #ff0000; }
+        .color-xanh-da-troi { background-color: #87ceeb; color: black; }
+        .color-cam { background-color: #ffa500; }
+        .color-xanh-la-cay { background-color: #008000; }
+        .color-vang { background-color: #ffff00; color: black; }
+        .color-xanh-ngoc { background-color: #40e0d0; color: black; }
+    </style>
+</head>
+<body>
+    <h1>Bảng Hỏi Khám Phá Màu Sắc Bản Thân</h1>
+    <div class="introduction">
+        Khảo sát này được thiết kế nhằm hỗ trợ bạn khám phá Meme – Gen tinh thần - những khuôn mẫu sâu xa chi phối cách con người suy nghĩ, ra quyết định và tạo ảnh hưởng trong cuộc sống, công việc.<br>
+        Không có câu trả lời đúng hay sai. Kết quả sẽ phản ánh rõ hơn nếu người tham gia trả lời một cách trung thực, không lý tưởng hóa, không chọn theo kỳ vọng xã hội – mà chọn theo điều thật sự phù hợp với chính mình.<br>
+        Đây là công cụ khảo sát đang trong quá trình phát triển và hoàn thiện. Mục tiêu của bảng hỏi này không phải là đánh giá hay phân loại con người, mà là gợi mở một bức tranh về những hệ giá trị sống mà bạn có thể đang ưu tiên trong thời điểm hiện tại.<br>
+        🕒 Thời gian: 5–10 phút
+    </div>
+    <div class="progress-bar">
+        <div class="progress" id="progress">Tiến độ: 0%</div>
+    </div>
+
+    <form id="surveyForm" name="survey" method="post">
+        <input type="hidden" name="form-name" value="survey">
+        
+        <label for="mat-ma">Mật mã:</label>
+        <input type="text" id="mat-ma" name="mat-ma">
+
+        <label for="nam-sinh">Năm sinh của bạn:</label>
+        <input type="number" id="nam-sinh" name="nam-sinh">
+
+        <label>Giới tính:</label>
+        <div class="option">
+            <input type="radio" id="gioi-tinh-nam" name="gioi-tinh" value="Nam">
+            <label for="gioi-tinh-nam">Nam</label>
+        </div>
+        <div class="option">
+            <input type="radio" id="gioi-tinh-nu" name="gioi-tinh" value="Nữ">
+            <label for="gioi-tinh-nu">Nữ</label>
+        </div>
+        <div class="option">
+            <input type="radio" id="gioi-tinh-khac" name="gioi-tinh" value="Khác">
+            <label for="gioi-tinh-khac">Khác</label>
+        </div>
+
+        <label>Bậc học cao nhất bạn đã hoàn thành:</label>
+        <div class="option">
+            <input type="radio" id="bac-hoc-chua-thpt" name="bac-hoc" value="Chưa hoàn thành bậc trung học phổ thông">
+            <label for="bac-hoc-chua-thpt">Chưa hoàn thành bậc trung học phổ thông</label>
+        </div>
+        <div class="option">
+            <input type="radio" id="bac-hoc-thpt" name="bac-hoc" value="Trung học phổ thông">
+            <label for="bac-hoc-thpt">Trung học phổ thông</label>
+        </div>
+        <div class="option">
+            <input type="radio" id="bac-hoc-cao-dang" name="bac-hoc" value="Cao đẳng">
+            <label for="bac-hoc-cao-dang">Cao đẳng</label>
+        </div>
+        <div class="option">
+            <input type="radio" id="bac-hoc-dai-hoc" name="bac-hoc" value="Đại học">
+            <label for="bac-hoc-dai-hoc">Đại học</label>
+        </div>
+        <div class="option">
+            <input type="radio" id="bac-hoc-sau-dai-hoc" name="bac-hoc" value="Sau đại học (Thạc sĩ, Tiến sĩ)">
+            <label for="bac-hoc-sau-dai-hoc">Sau đại học (Thạc sĩ, Tiến sĩ)</label>
+        </div>
+
+        <div class="question">
+            <h3>Câu 1. Khi đối mặt với một vấn đề phức tạp trong công việc hoặc cuộc sống, bạn thường làm gì đầu tiên?</h3>
+            <div class="option"><input type="radio" name="cau1" value="A"><label>A. Phân tích các lựa chọn để chọn hướng hiệu quả nhất.</label></div>
+            <div class="option"><input type="radio" name="cau1" value="B"><label>B. Tìm hiểu kỹ nguyên nhân, xem xét từ nhiều góc nhìn để có hành động thấu đáo và phù hợp với bối cảnh và quy luật của cuộc sống.</label></div>
+            <div class="option"><input type="radio" name="cau1" value="C"><label>C. Hỏi ý kiến những người thân quen hoặc lớn tuổi.</label></div>
+            <div class="option"><input type="radio" name="cau1" value="D"><label>D. Hành động dứt khoát để nắm quyền kiểm soát tình hình.</label></div>
+            <div class="option"><input type="radio" name="cau1" value="E"><label>E. Tuân thủ các bước hoặc quy trình rõ ràng.</label></div>
+            <div class="option"><input type="radio" name="cau1" value="F"><label>F. Xem xét mối liên hệ giữa các yếu tố và tìm điểm mấu chốt để giải quyết vấn đề trong bối cảnh cả hệ thống.</label></div>
+            <div class="option"><input type="radio" name="cau1" value="G"><label>G. Bàn bạc với người khác để tìm phương án phù hợp chung.</label></div>
+            <div class="option"><input type="radio" name="cau1" value="H"><label>H. Tìm cách ổn định và ưu tiên phương án an toàn càng sớm càng tốt.</label></div>
+        </div>
+
+        <div class="question">
+            <h3>Câu 2. Trong các tình huống cần đưa ra quyết định chung, bạn thường cảm thấy vai trò phổ biến nhất của mình là gì?</h3>
+            <div class="option"><input type="radio" name="cau2" value="A"><label>A. Là người nhìn tổng thể bức tranh để gợi ý giải pháp then chốt, giúp cải thiện toàn bộ hệ thống.</label></div>
+            <div class="option"><input type="radio" name="cau2" value="B"><label>B. Là người giúp giữ an toàn, tránh làm tình hình trở nên căng thẳng.</label></div>
+            <div class="option"><input type="radio" name="cau2" value="C"><label>C. Là người tuân thủ quy trình, đảm bảo không sai lệch.</label></div>
+            <div class="option"><input type="radio" name="cau2" value="D"><label>D. Là người tạo cầu nối để mọi người cùng thống nhất.</label></div>
+            <div class="option"><input type="radio" name="cau2" value="E"><label>E. Là người kết nối các ý tưởng và đặt vấn đề trong bối cảnh rộng hơn để có giải pháp sâu sắc phù hợp với quy luật của cuộc sống.</label></div>
+            <div class="option"><input type="radio" name="cau2" value="F"><label>F. Là người đề xuất các giải pháp nhanh và hiệu quả.</label></div>
+            <div class="option"><input type="radio" name="cau2" value="G"><label>G. Là người chủ động đưa ra lựa chọn và hành động mạnh mẽ.</label></div>
+            <div class="option"><input type="radio" name="cau2" value="H"><label>H. Là người lắng nghe người có kinh nghiệm và tôn trọng, tuân thủ với những ý kiến đó.</label></div>
+        </div>
+
+        <div class="question">
+            <h3>Câu 3. Khi có sự thay đổi lớn trong cuộc sống, đầu tiên, bạn phản ứng như thế nào?</h3>
+            <div class="option"><input type="radio" name="cau3" value="A"><label>A. Dựa vào sự hỗ trợ từ người thân, bạn bè hoặc cộng đồng.</label></div>
+            <div class="option"><input type="radio" name="cau3" value="B"><label>B. Nắm bắt cơ hội để khẳng định năng lực lãnh đạo, dẫn dắt của mình.</label></div>
+            <div class="option"><input type="radio" name="cau3" value="C"><label>C. Tập trung tìm các giải pháp để bảo vệ bản thân khỏi rủi ro.</label></div>
+            <div class="option"><input type="radio" name="cau3" value="D"><label>D. Chia sẻ với người khác để tìm giải pháp cùng nhau thích nghi.</label></div>
+            <div class="option"><input type="radio" name="cau3" value="E"><label>E. Tìm cách tận dụng những thay đổi hoặc thử thách này để đạt được thành tựu.</label></div>
+            <div class="option"><input type="radio" name="cau3" value="F"><label>F. Áp dụng quy tắc hoặc kế hoạch đã chuẩn bị.</label></div>
+            <div class="option"><input type="radio" name="cau3" value="G"><label>G. Suy ngẫm về ý nghĩa của sự thay đổi trước khi quyết định cách hành động.</label></div>
+            <div class="option"><input type="radio" name="cau3" value="H"><label>H. Xem xét toàn cảnh và thay đổi chiến lược phù hợp.</label></div>
+        </div>
+
+        <div class="question">
+            <h3>Câu 4. Khi bạn tham gia một cuộc thảo luận sôi nổi hoặc tranh luận, bạn thường làm gì nhiều nhất?</h3>
+            <div class="option"><input type="radio" name="cau4" value="A"><label>A. Gợi mở để mọi người cùng có tiếng nói chung.</label></div>
+            <div class="option"><input type="radio" name="cau4" value="B"><label>B. Đưa ra góc nhìn hệ thống và giải pháp then chốt giúp giải quyết vấn đề mà người khác thường chưa nhìn ra.</label></div>
+            <div class="option"><input type="radio" name="cau4" value="C"><label>C. Nhường lời cho những người lớn tuổi hoặc có uy tín.</label></div>
+            <div class="option"><input type="radio" name="cau4" value="D"><label>D. Giữ yên lặng nếu thấy tình huống có thể rủi ro.</label></div>
+            <div class="option"><input type="radio" name="cau4" value="E"><label>E. Cố gắng trình bày thật cuốn hút, hấp dẫn hoặc mạnh mẽ để người khác nghe theo.</label></div>
+            <div class="option"><input type="radio" name="cau4" value="F"><label>F. Dựa vào các nguyên tắc chung để giữ cuộc thảo luận đúng hướng.</label></div>
+            <div class="option"><input type="radio" name="cau4" value="G"><label>G. Khuyến khích nhìn nhận bất đồng như cơ hội để hiểu bản thân, người khác và những điều lớn hơn về cuộc sống đằng sau bất đồng.</label></div>
+            <div class="option"><input type="radio" name="cau4" value="H"><label>H. Dùng lý lẽ và ví dụ cụ thể để thuyết phục.</label></div>
+        </div>
+
+        <div class="question">
+            <h3>Câu 5. Điều gì dưới đây khiến bạn cảm thấy hạnh phúc và mãn nguyện nhất?</h3>
+            <div class="option"><input type="radio" name="cau5" value="A"><label>A. Cảm thấy mình tạo ra sự thay đổi tích cực trong hệ thống rộng lớn.</label></div>
+            <div class="option"><input type="radio" name="cau5" value="B"><label>B. Có quyền quyết định cuộc sống của mình.</label></div>
+            <div class="option"><input type="radio" name="cau5" value="C"><label>C. Cảm thấy hòa hợp với tự nhiên và những giá trị sâu sắc.</label></div>
+            <div class="option"><input type="radio" name="cau5" value="D"><label>D. Được yêu thương và công nhận bởi những người thân quen.</label></div>
+            <div class="option"><input type="radio" name="cau5" value="E"><label>E. Góp phần tạo ra thay đổi tích cực và tăng sự gắn bó, đoàn kết trong cộng đồng.</label></div>
+            <div class="option"><input type="radio" name="cau5" value="F"><label>F. Một cuộc sống an toàn, không bị đe dọa.</label></div>
+            <div class="option"><input type="radio" name="cau5" value="G"><label>G. Được ghi nhận nhờ thành tựu bản thân.</label></div>
+            <div class="option"><input type="radio" name="cau5" value="H"><label>H. Hoàn thành đúng vai trò, sống có đạo đức.</label></div>
+        </div>
+
+        <div class="question">
+            <h3>Câu 6. Khi bạn gặp mâu thuẫn cá nhân trong các mối quan hệ hàng ngày (gia đình, bạn bè, đồng nghiệp...), phản ứng đầu tiên của bạn thường là gì?</h3>
+            <div class="option"><input type="radio" name="cau6" value="A"><label>A. Nhìn nhận mâu thuẫn trong bối cảnh rộng hơn và giữ thái độ bình thản, linh hoạt kể cả khi tình huống căng thẳng.</label></div>
+            <div class="option"><input type="radio" name="cau6" value="B"><label>B. Nhìn sâu vào cảm xúc và nhu cầu của cả hai, cùng nhau giải quyết để duy trì hòa khí.</label></div>
+            <div class="option"><input type="radio" name="cau6" value="C"><label>C. Đối đầu trực diện để làm rõ và bảo vệ quan điểm của mình.</label></div>
+            <div class="option"><input type="radio" name="cau6" value="D"><label>D. Tìm đến người lớn tuổi hoặc người có uy tín để nhờ họ đưa lời khuyên, giúp xử lý.</label></div>
+            <div class="option"><input type="radio" name="cau6" value="E"><label>E. Quan sát từ nhiều góc độ và tập trung vào mấu chốt của vấn đề trong bối cảnh rộng lớn hơn của mối quan hệ.</label></div>
+            <div class="option"><input type="radio" name="cau6" value="F"><label>F. Cân nhắc cách hành xử để vẫn giữ hình ảnh và lợi ích của mình.</label></div>
+            <div class="option"><input type="radio" name="cau6" value="G"><label>G. Dựa vào nguyên tắc, quy định đã có để giải quyết cho rõ ràng.</label></div>
+            <div class="option"><input type="radio" name="cau6" value="H"><label>H. Tránh né hoặc rút lui để không làm mọi thứ tệ hơn.</label></div>
+        </div>
+
+        <div class="question">
+            <h3>Câu 7. Khi gặp quy định mà bạn không đồng tình, bạn thường nghĩ hoặc làm gì đầu tiên?</h3>
+            <div class="option"><input type="radio" name="cau7" value="A"><label>A. Chống đối vì thấy bị giới hạn.</label></div>
+            <div class="option"><input type="radio" name="cau7" value="B"><label>B. Tuân thủ vì tin rằng quy định giúp giữ trật tự.</label></div>
+            <div class="option"><input type="radio" name="cau7" value="C"><label>C. Tôn trọng truyền thống và người lớn tuổi, nên vẫn tuân theo.</label></div>
+            <div class="option"><input type="radio" name="cau7" value="D"><label>D. Phân tích hệ thống tạo ra quy định đó để thay đổi tận gốc.</label></div>
+            <div class="option"><input type="radio" name="cau7" value="E"><label>E. Xem xét nó có ảnh hưởng gì đến mục tiêu của mình không.</label></div>
+            <div class="option"><input type="radio" name="cau7" value="F"><label>F. Tuân theo để tránh gặp rắc rối.</label></div>
+            <div class="option"><input type="radio" name="cau7" value="G"><label>G. Suy nghĩ về sự thay đổi của quy định/truyền thống này qua thời gian và chọn cách hành động phù hợp.</label></div>
+            <div class="option"><input type="radio" name="cau7" value="H"><label>H. Tìm cách thảo luận với người khác để cùng điều chỉnh cách hành động.</label></div>
+        </div>
+
+        <div class="question">
+            <h3>Câu 8. Khi chứng kiến bất công trong xã hội, bạn thường nghĩ hoặc làm gì đầu tiên?</h3>
+            <div class="option"><input type="radio" name="cau8" value="A"><label>A. Mong rằng những người có vị trí sẽ có trách nhiệm đứng ra xử lý.</label></div>
+            <div class="option"><input type="radio" name="cau8" value="B"><label>B. Dành thời gian để cảm nhận nỗi đau chung, rồi hành động hướng tới sự chữa lành cho con người và tự nhiên.</label></div>
+            <div class="option"><input type="radio" name="cau8" value="C"><label>C. Phân tích các nguyên nhân từ chính sách, hệ thống và cấu trúc xã hội rồi tính toán cách can thiệp hợp lý.</label></div>
+            <div class="option"><input type="radio" name="cau8" value="D"><label>D. Can thiệp nếu có thể, miễn là không ảnh hưởng đến mục tiêu cá nhân.</label></div>
+            <div class="option"><input type="radio" name="cau8" value="E"><label>E. Nổi giận và muốn hành động ngay để bảo vệ lẽ phải.</label></div>
+            <div class="option"><input type="radio" name="cau8" value="F"><label>F. Tìm người cùng chia sẻ giá trị để lên tiếng cùng nhau.</label></div>
+            <div class="option"><input type="radio" name="cau8" value="G"><label>G. Tìm hiểu xem luật pháp hay quy định nói gì rồi cân nhắc hành động.</label></div>
+            <div class="option"><input type="radio" name="cau8" value="H"><label>H. Cảm thấy sợ hãi và cố gắng tránh liên quan để đảm bảo an toàn.</label></div>
+        </div>
+
+        <div class="question">
+            <h3>Câu 9. Nếu phải lựa chọn một môi trường, môi trường nào sau đây sẽ khiến bạn cảm thấy thoải mái và dễ phát triển nhất?</h3>
+            <div class="option"><input type="radio" name="cau9" value="A"><label>A. Nơi bạn có thể linh hoạt điều chỉnh hành vi dựa trên nhiều quan điểm hoặc tiêu chuẩn khác nhau.</label></div>
+            <div class="option"><input type="radio" name="cau9" value="B"><label>B. Nơi có kỷ luật, nguyên tắc rõ và ai cũng biết việc của mình.</label></div>
+            <div class="option"><input type="radio" name="cau9" value="C"><label>C. Nơi bạn được tự do hành động và thể hiện bản thân.</label></div>
+            <div class="option"><input type="radio" name="cau9" value="D"><label>D. Nơi ổn định, ít rủi ro, đảm bảo những nhu cầu cơ bản.</label></div>
+            <div class="option"><input type="radio" name="cau9" value="E"><label>E. Nơi chú trọng hiệu quả, kết quả và ghi nhận năng lực.</label></div>
+            <div class="option"><input type="radio" name="cau9" value="F"><label>F. Nơi bạn cảm thấy được kết nối sâu sắc với cộng đồng, thiên nhiên và ý nghĩa lớn hơn cuộc sống cá nhân.</label></div>
+            <div class="option"><input type="radio" name="cau9" value="G"><label>G. Nơi tôn trọng những giá trị truyền thống và vai trò rõ ràng.</label></div>
+            <div class="option"><input type="radio" name="cau9" value="H"><label>H. Nơi mọi người tôn trọng lẫn nhau và hỗ trợ bình đẳng.</label></div>
+        </div>
+
+        <button type="submit">Hoàn thành khảo sát</button>
+    </form>
+
+    <div id="results">
+        <h2>Diễn giải kết quả khảo sát: Meme – Gen tinh thần cá nhân</h2>
+        <p>Dựa trên kết quả của bạn, các màu sắc hiện diện là:</p>
+        <div id="barChart" class="bar-chart"></div>
+        <div id="colorLabels" class="color-labels"></div>
+        <div id="colorDescriptions"></div>
+        <div class="meaning">
+            <h3>🔍 Ý nghĩa của kết quả</h3>
+            Bảng màu và tỷ lệ bạn vừa nhận được là kết quả từ một công cụ khảo sát đang trong quá trình phát triển và hoàn thiện. Kết quả này nên được sử dụng để tham khảo giúp bạn hiểu bản thân hơn, mà không nên sử dụng như kết quả để phân loại hay xếp hạng.<br>
+            Mỗi “màu sắc” trong hệ thống vMEME tượng trưng cho một kiểu tư duy và giá trị nền tảng – thể hiện cách chúng ta nhìn thế giới, ra quyết định, xử lý mâu thuẫn và tìm kiếm ý nghĩa cuộc sống.<br>
+            🤔 Nếu bạn cảm thấy kết quả “không đúng với mình”?<br>
+            Điều này có thể xảy ra. Thay vì cố gắng xác định đúng sai ở đâu, bạn có thể xem đây như một gợi ý để chiêm nghiệm, phản tư với chính mình:<br>
+            - Liệu có vai trò, hoàn cảnh hoặc môi trường nào trong hiện tại khiến bạn thích nghi theo cách khác với trước đây?<br>
+            - Bạn có đang ưu tiên một giá trị nào đó chỉ vì nó cần thiết lúc này, dù không phản ánh đúng con người bên trong bạn?<br>
+            - Có màu sắc nào bạn từng sống theo nhưng hiện nay ít xuất hiện?<br>
+            Chúng tôi mong bạn xem kết quả này như một phần của hành trình khám phá bản thân, và nếu bạn sẵn lòng chia sẻ những cảm nhận, băn khoăn hay góp ý, đó sẽ là phản hồi ý nghĩa để chúng tôi tiếp tục cải tiến công cụ này.<br>
+            Cảm ơn bạn đã dành thời gian cho hành trình hiểu mình – hiểu người.
+        </div>
+        <button onclick="resetSurvey()">Làm lại khảo sát</button>
+    </div>
+
+    <script>
+        // Dữ liệu ánh xạ và mô tả
+        const MAP = {
+            "Câu 1": { A: "Cam", B: "Xanh ngọc", C: "Tím", D: "Đỏ", E: "Xanh da trời", F: "Vàng", G: "Xanh lá cây", H: "Be" },
+            "Câu 2": { A: "Vàng", B: "Be", C: "Xanh da trời", D: "Xanh lá cây", E: "Xanh ngọc", F: "Cam", G: "Đỏ", H: "Tím" },
+            "Câu 3": { A: "Tím", B: "Đỏ", C: "Be", D: "Xanh lá cây", E: "Cam", F: "Xanh da trời", G: "Xanh ngọc", H: "Vàng" },
+            "Câu 4": { A: "Xanh lá cây", B: "Vàng", C: "Tím", D: "Be", E: "Đỏ", F: "Xanh da trời", G: "Xanh ngọc", H: "Cam" },
+            "Câu 5": { A: "Vàng", B: "Đỏ", C: "Xanh ngọc", D: "Tím", E: "Xanh lá cây", F: "Be", G: "Cam", H: "Xanh da trời" },
+            "Câu 6": { A: "Xanh ngoc", B: "Xanh lá cây", C: "Đỏ", D: "Tím", E: "Vàng", F: "Cam", G: "Xanh da trời", H: "Be" },
+            "Câu 7": { A: "Đỏ", B: "Xanh da trời", C: "Tím", D: "Vàng", E: "Cam", F: "Be", G: "Xanh ngoc", H: "Xanh lá cây" },
+            "Câu 8": { A: "Tím", B: "Xanh ngoc", C: "Vàng", D: "Cam", E: "Đỏ", F: "Xanh lá cây", G: "Xanh da trời", H: "Be" },
+            "Câu 9": { A: "Vàng", B: "Xanh da trời", C: "Đỏ", D: "Be", E: "Cam", F: "Xanh ngoc", G: "Tím", H: "Xanh lá cây" }
+        };
+
+const MO_TA_CA_NHAN = {
+            "Be": "Bạn tập trung vào nhu cầu sống còn như ăn, uống, nghỉ ngơi, tránh nguy hiểm; thường phản ứng theo bản năng và ưu tiên an toàn trước hết. Khi khó khăn ập tới, bạn như mạch nước ngầm âm thầm tìm đường nuôi sống đất mẹ, biết cách bảo vệ bản thân và những điều cốt lõi.",
+            "Tím": "Bạn coi trọng truyền thống, sự bảo vệ và cảm giác thuộc về; đề cao tình cảm gia đình, cộng đồng và giá trị tập thể. Nơi bạn đến giống một mái nhà đầy ấm áp, nơi câu chuyện cũ được kể lại qua nhiều thế hệ, tạo nên sợi dây gắn bó bền chặt.",
+            "Đỏ": "Bạn quyết đoán, mạnh mẽ, ưa thử thách; muốn khẳng định bản thân và sẵn sàng đối đầu khi cần. Trong bạn là ngọn lửa thôi thúc bước lên, giành quyền dẫn dắt và phá bỏ mọi giới hạn.",
+            "Xanh da trời": "Bạn tôn trọng luật lệ, nguyên tắc và đạo đức; ưu tiên sự ổn định, trật tự và làm đúng chuẩn mực. Bạn giống cột trụ vững vàng giữa giông bão, là bến đỗ an toàn cho nhiều người.",
+            "Cam": "Bạn hướng tới hiệu quả, thành công và chiến thắng; thực tế, linh hoạt và thích cạnh tranh. Bạn đặt đích đến rõ ràng và chạy băng băng về phía trước, để hiệu quả và kết quả tiếp sức cho niềm vui.",
+            "Xanh lá cây": "Bạn đề cao hòa hợp, lắng nghe, tôn trọng sự khác biệt; yêu sự sẻ chia và gắn kết giữa người với người. Trái tim bạn mở rộng, mang lại cảm giác mọi người đều được lắng nghe và trân trọng.",
+            "Vàng": "Bạn có tư duy tổng thể, phân tích đa chiều và tìm giải pháp tối ưu cho toàn bộ bức tranh. Bạn nhìn thấy cách các mảnh ghép kết nối với nhau và biến chúng thành giải pháp tinh tế, vừa hiệu quả vừa lâu bền.",
+            "Xanh ngọc": "Bạn hướng tới sự hài hòa giữa con người, xã hội và thiên nhiên; nhìn nhận vấn đề ở mức toàn cầu và lâu dài. Bạn sống vì điều lớn hơn bản thân, cân nhắc mọi hành động vì lợi ích chung và tương lai bền vững."
+        };
+
+        const COLOR_ORDER = ["Be", "Tím", "Đỏ", "Xanh da trời", "Cam", "Xanh lá cây", "Vàng", "Xanh ngọc"];
+        const COLOR_CLASSES = {
+            "Be": "color-be",
+            "Tím": "color-tim",
+            "Đỏ": "color-do",
+            "Xanh da trời": "color-xanh-da-troi",
+            "Cam": "color-cam",
+            "Xanh lá cây": "color-xanh-la-cay",
+            "Vàng": "color-vang",
+            "Xanh ngọc": "color-xanh-ngoc"
+        };
+        const COLOR_NAMES = {
+            "Be": "Be – Bản năng",
+            "Tím": "Tím – Thân thuộc",
+            "Đỏ": "Đỏ – Quyền lực",
+            "Xanh da trời": "Xanh da trời – Kỷ luật",
+            "Cam": "Cam – Thành tựu",
+            "Xanh lá cây": "Xanh lá cây – Cộng đồng",
+            "Vàng": "Vàng – Hệ thống",
+            "Xanh ngọc": "Xanh ngọc – Tích hợp"
+        };
+
+        const form = document.getElementById('surveyForm');
+        const resultsDiv = document.getElementById('results');
+        const progressBar = document.getElementById('progress');
+
+        // Cập nhật tiến độ
+        function updateProgress() {
+            let answered = 0;
+            for (let i = 1; i <= 9; i++) {
+                if (form.querySelector(`input[name="cau${i}"]:checked`)) {
+                    answered++;
+                }
+            }
+            const percent = ((answered / 9) * 100).toFixed(0);
+            progressBar.style.width = `${percent}%`;
+            progressBar.textContent = `Tiến độ: ${percent}%`;
+        }
+
+        // Thêm sự kiện cập nhật tiến độ
+        form.querySelectorAll('input[type="radio"]').forEach(input => {
+            input.addEventListener('change', updateProgress);
+        });
+
+        // Xử lý submit form
+        form.addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            // Thu thập dữ liệu từ form
+            const answers = {};
+            for (let i = 1; i <= 9; i++) {
+                const question = `cau${i}`;
+                const selected = form.querySelector(`input[name="${question}"]:checked`);
+                if (selected) {
+                    answers[`Câu ${i}`] = selected.value;
+                }
+            }
+
+            // Kiểm tra đủ 9 câu
+            if (Object.keys(answers).length < 9) {
+                alert('Vui lòng trả lời tất cả các câu hỏi.');
+                return;
+            }
+
+            // Tính tỷ lệ % và các màu hiện diện
+            const colorCounts = {};
+            COLOR_ORDER.forEach(color => colorCounts[color] = 0);
+            Object.keys(answers).forEach(question => {
+                const choice = answers[question];
+                const color = MAP[question][choice];
+                colorCounts[color]++;
+            });
+
+            const total = 9;
+            const colorPercentages = {};
+            let presentColors = [];
+            COLOR_ORDER.forEach(color => {
+                const count = colorCounts[color];
+                const percent = ((count / total) * 100).toFixed(1);
+                colorPercentages[color] = percent;
+                if (count > 0) {
+                    presentColors.push(color);
+                }
+            });
+
+            // Vẽ biểu đồ thanh ngang
+            const barChart = document.getElementById('barChart');
+            barChart.innerHTML = '';
+            COLOR_ORDER.forEach(color => {
+                const percent = colorPercentages[color];
+                const segment = document.createElement('div');
+                segment.className = `bar-segment ${COLOR_CLASSES[color]}`;
+                segment.style.width = `${percent}%`;
+                barChart.appendChild(segment);
+            });
+
+            // Hiển thị nhãn cho tất cả màu
+            const colorLabels = document.getElementById('colorLabels');
+            colorLabels.innerHTML = '';
+            COLOR_ORDER.forEach(color => {
+                const label = document.createElement('div');
+                label.className = 'color-label';
+                label.innerHTML = `<span class="color-box ${COLOR_CLASSES[color]}"></span> ${COLOR_NAMES[color]} — ${colorPercentages[color]}%`;
+                colorLabels.appendChild(label);
+            });
+
+            // Render mô tả cho các màu có tỷ lệ > 0%
+            const colorDescriptions = document.getElementById('colorDescriptions');
+            colorDescriptions.innerHTML = '';
+            presentColors.forEach(color => {
+                const descDiv = document.createElement('div');
+                descDiv.className = 'color-desc';
+                const title = document.createElement('h4');
+                title.innerHTML = `<span class="color-box ${COLOR_CLASSES[color]}"></span> ${COLOR_NAMES[color]} (${colorPercentages[color]}%)`;
+                const descP = document.createElement('p');
+                descP.textContent = MO_TA_CA_NHAN[color];
+                descDiv.appendChild(title);
+                descDiv.appendChild(descP);
+                colorDescriptions.appendChild(descDiv);
+            });
+
+            // Hiển thị kết quả và ẩn form
+            resultsDiv.style.display = 'block';
+            form.style.display = 'none';
+            window.scrollTo(0, resultsDiv.offsetTop);
+
+            // Gửi dữ liệu tới Netlify qua AJAX
+            const formData = new FormData(form);
+            formData.append('answers', JSON.stringify(answers));
+            formData.append('results', JSON.stringify(colorPercentages));
+
+            try {
+                const response = await fetch('/', {
+                    method: 'POST',
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: new URLSearchParams(formData).toString()
+                });
+                if (!response.ok) {
+                    console.error('Lỗi khi gửi form tới Netlify:', response.statusText);
+                }
+            } catch (error) {
+                console.error('Lỗi mạng khi gửi form:', error);
+            }
+        });
+
+        // Hàm làm lại khảo sát
+        function resetSurvey() {
+            form.reset();
+            resultsDiv.style.display = 'none';
+            form.style.display = 'block';
+            progressBar.style.width = '0%';
+            progressBar.textContent = 'Tiến độ: 0%';
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
